@@ -1,6 +1,6 @@
 // badges.js – 徽章管理主模块（依赖 math-utils.js 和 badge-defs.js）
 (function() {
-    'use strict';
+    
 
     // ---------- 依赖 ----------
     if (typeof window.MathUtils === 'undefined') {

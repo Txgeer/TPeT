@@ -1,6 +1,6 @@
 // math-utils.js – 所有数论检测函数及辅助工具
 (function() {
-    'use strict';
+    
 
     // ---------- 工具函数 ----------
     function getEffectiveLength(digitsStr) {

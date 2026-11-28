@@ -1,6 +1,6 @@
 // badge-defs.js – 构建所有徽章定义（依赖 MathUtils）
 (function() {
-    'use strict';
+    
     const MU = window.MathUtils;
     const { getEffectiveLength, toEmojiDigits, isPrime, isSemiprime, isAbundant, isHappyNumber,
             isPerfectPower, isDoubleFactorial, isFactorial, isMersenneNumber, isConstructible,
@@ -652,6 +652,69 @@
             rarity: '罕见',
             description: '数字包含子串 "308"',
             check: function(d) { return d.includes('308'); }
+        },
+        {
+            id: 'study',
+            name: '学习',
+            emoji: '📚',
+            score: 126,
+            rarity: '罕见',
+            description: '数字包含子串 "325"',
+            check: function(d) { return d.includes('325'); }
+        },
+        {
+            id: 'alkane',
+            name: '烷烃',
+            emoji: '⚗️',
+            score: 357142858,
+            rarity: '终结',
+            description: '数字是烷烃同分异构体数目',
+            check: function(d) { return [1,2,3,5,9,18,35,75,159,355,802,1858,4347,10359,24894,60523,148284,366319,910726,2278658,5731580,14490245,36797588,93839412,240215803,617105614,1590507121,4111846763].includes(parseInt(d,10)); }
+        },
+        {
+            id: 'superfactorial',
+            name: '超级阶乘',
+            emoji: '💰',
+            score: 1666666667,
+            rarity: '无尽',
+            description: '数字是超级阶乘数',
+            check: function(d) { return [1,2,12,288,34560,24883200].includes(parseInt(d,10)); }
+        },
+        {
+            id: 'sylvester',
+            name: '西尔维斯特',
+            emoji: '🍉',
+            score: 1666666667,
+            rarity: '无尽',
+            description: '数字是西尔维斯特数',
+            check: function(d) { return [2,3,7,43,1807,3263443].includes(parseInt(d,10)); }
+        },
+        {
+            id: 'busy-beaver',
+            name: '忙碌海狸',
+            emoji: '🍐',
+            score: 2000000000,
+            rarity: '无尽',
+            description: '数字是忙碌海狸数',
+            check: function(d) { return [1,6,21,107,47176870].includes(parseInt(d,10)); }
+        },
+        {
+            id: 'mills',
+            name: '米尔斯',
+            emoji: '🍚',
+            score: 2500000000,
+            rarity: '无尽',
+            description: '数字是米尔斯数',
+            check: function(d) { return [2,11,1361,2521008887].includes(parseInt(d,10)); }
+        },
+        {
+            id: 'primeth-recurrence',
+            name: '自引用质数',
+            emoji: '👧',
+            score: 1000000000,
+            rarity: '终结',
+            description: '数字是自引用质数',
+            check: function(d) { return [3,5,11,31,127,709,5381,52711,648391,9737333,174440041,3657500101].includes(parseInt(d,10)); }
         },
         {
             id: 'divine',
@@ -1556,7 +1619,7 @@
             emoji: '🍡',
             score: 1000000000,
             rarity: '终结',
-            description: '数字正好为 0,1,22,333,4444,55555,666666,7777777,88888888,999999999',
+            description: '数字正好是下列中的其中一个：0,1,22,333,4444,55555,666666,7777777,88888888,999999999',
             check: function(d) {
                 const list = [0,1,22,333,4444,55555,666666,7777777,88888888,999999999];
                 return list.includes(parseInt(d,10));
@@ -1568,7 +1631,7 @@
             emoji: '☔',
             score: 3333333334,
             rarity: '无尽',
-            description: '数字正好为 4150, 4151, 194979',
+            description: '数字正好是下列中的其中一个：4150, 4151, 194979',
             check: function(d) {
                 const list = [4150,4151,194979];
                 return list.includes(parseInt(d,10));

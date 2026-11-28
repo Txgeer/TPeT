@@ -1,6 +1,6 @@
 // app.js – 主应用逻辑（数字生成、揭示、按钮交互，含徽章显示切换 + 复制分享 + 历史最佳 + 筛选按钮 + 自动抽取 + 保存最后数字 + 徽章进度 + 长按切换历史最佳）
 (function() {
-    'use strict';
+    
 
     // ===== 常量 =====
     const LAST_NUMBER_KEY = 'hyperngdle_last_number';
