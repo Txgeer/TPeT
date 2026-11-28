@@ -1,4 +1,3 @@
-
 var needCanvasUpdate = true;
 var isTogglingMusic = false;
 
@@ -294,6 +293,12 @@ function startChallenge(layer, x) {
 		}
 	}
 	else {
+        // ====== 集成警告弹窗 ======
+        let challenge = layers[layer].challenges[x];
+        if (challenge.confirmText !== undefined) {
+            if (!confirm(run(challenge.confirmText, challenge))) return;
+        }
+        // ==========================
 		enter = true
 	}
 	if(enter || canExitChallenge(layer, x)) doReset(layer, true)
@@ -555,6 +560,38 @@ var ticking = false;
     document.addEventListener('touchend', handleDragEnd);
 })();
 
+const DEFAULT_BGM    = './resources/bgm.mp3';
+const CHALLENGE_BGM  = './resources/bgm-s.mp3';
+let currentBgmSrc    = DEFAULT_BGM;
+
+/**
+ * 切换背景音乐
+ * @param {string} src  音乐路径（相对路径）
+ */
+function switchBgm(src) {
+    let bgm = getBgm();
+
+    if (bgm.getAttribute('src') === src) return;
+
+    const wasPlaying = !bgm.paused;
+
+    currentBgmSrc = src;
+    bgm.src = src;
+    bgm.load();
+
+    if (wasPlaying) bgm.play().catch(() => {});
+}
+
+function syncBgmWithGameState() {
+    if (typeof player === 'undefined' || !player || !player.s) return;
+
+    if (player.s.activeChallenge == 11) {
+        switchBgm(CHALLENGE_BGM);
+    } else {
+        switchBgm(DEFAULT_BGM);
+    }
+}
+
 function getBgm() {
     let bgm = document.getElementById('bgm');
     if (!bgm) {
@@ -571,7 +608,7 @@ function getBgm() {
 function initBgm() {
     let bgm = getBgm();
     if (!bgm.src || bgm.src === '') {
-        bgm.src = './resources/bgm.mp3';
+        bgm.src = 'currentBgmSrc';
         bgm.preload = 'auto';
         bgm.load();
     }
@@ -599,7 +636,7 @@ function toggleMusic() {
     }
 
     if (!bgm.src || bgm.src === '') {
-        bgm.src = './resources/bgm.mp3';
+        bgm.src = 'currentBgmSrc';
         bgm.load();
     }
 
@@ -714,6 +751,8 @@ function startGameEngine() {
     loadVue();
     startIntervals();
     if (typeof startSaveInterval === 'function') startSaveInterval();
+
+    syncBgmWithGameState();
 
     let bgm = getBgm();
     if (window.options.musicEnabled && bgm.paused) {

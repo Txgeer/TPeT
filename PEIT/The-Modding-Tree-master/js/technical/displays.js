@@ -35,8 +35,25 @@ function challengeStyle(layer, id) {
 }
 
 function challengeButtonText(layer, id) {
-    return (player[layer].activeChallenge==(id)?(canCompleteChallenge(layer, id)?"结束挑战":"提前退出"):(hasChallenge(layer, id)?"已完成":"开始"))
-
+    let challenge = layers[layer].challenges[id];
+    
+    if (player[layer].activeChallenge == id) {
+        if (canCompleteChallenge(layer, id)) {
+            if (challenge.completeButtonText !== undefined) return run(challenge.completeButtonText, challenge);
+            return "结束挑战";
+        } else {
+            if (challenge.exitButtonText !== undefined) return run(challenge.exitButtonText, challenge);
+            return "提前退出";
+        }
+    }
+    
+    if (hasChallenge(layer, id)) {
+        if (challenge.completedButtonText !== undefined) return run(challenge.completedButtonText, challenge);
+        return "已完成";
+    } else {
+        if (challenge.startButtonText !== undefined) return run(challenge.startButtonText, challenge);
+        return "开始";
+    }
 }
 
 function achievementStyle(layer, id){

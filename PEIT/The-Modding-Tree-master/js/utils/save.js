@@ -204,13 +204,20 @@ function startplayerBase() {
 	};
 }
 function getStartplayer() {
-	let playerdata = startplayerBase();
+    let playerdata = startplayerBase();
 
-	if (addePlayerData) {
-		let extradata = addePlayerData();
-		for (let thing in extradata)
-			playerdata[thing] = extradata[thing];
-	}
+    let extraDataFunc = null;
+    if (typeof addedPlayerData === 'function') {
+        extraDataFunc = addedPlayerData;
+    } else if (typeof addePlayerData === 'function') {
+        extraDataFunc = addePlayerData;
+    }
+
+    if (extraDataFunc) {
+        let extradata = extraDataFunc();
+        for (let thing in extradata)
+            playerdata[thing] = extradata[thing];
+    }
 
 	playerdata.infoboxes = {};
 	for (let layer in layers) {

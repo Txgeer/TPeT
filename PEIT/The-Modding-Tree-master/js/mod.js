@@ -30,12 +30,16 @@ let modInfo = {
 let getModID = () => modInfo.id ?? modInfo.name.replace(/\s+/g, '-');
 // Set your version in num and name
 let VERSION = {
-	num: "0.8.1",
+	num: "0.8.3",
 	name: "New Game"
 }
 
 let changelog = `<h1>更新日志:</h1><br>
-    <h3>NG v0.8 2026.10.12</h3><br>
+    <h3>NG v0.8.3 2026.10.31</h3><br>
+        - 增加了新的内容（第二次升华/3e22中微子）。<br>
+    <h3>NG v0.8.2 2026.10.23</h3><br>
+        - 重新平衡了游戏大后期的内容。<br>
+    <h3>NG v0.8.1 2026.10.12</h3><br>
         - 修复了氢里程碑1和2没有效果的问题。<br>
     <h3>NG v0.8 2026.10.7</h3><br>
         - 增加了新的内容（???前）。<br>
@@ -141,13 +145,13 @@ function canGenPoints(){
 // Calculate points/sec!
 function getPointGen() {
 	if(!canGenPoints())
-		return new Decimal(1)
+		return new Decimal(0)
 	if (!player || !player.p) 
 		return new Decimal(1)
     	let gain = zero
-	if(hasUpgrade("p",11)) gain = gain.add(upgradeEffect("p",11))
 	if(hasUpgrade("p",12)) gain = gain.add(upgradeEffect("p",12))
 	if(hasAchievement('a', 11)) gain = gain.add(achievementEffect('a', 11))
+	if (fluorineHeliumCompleted()) gain = gain.mul(10);
 	if(hasAchievement('a', 14)) gain = gain.mul(achievementEffect('a', 14))
 	if(hasUpgrade("p",13)) gain = gain.mul(upgradeEffect("p",13))
 	if(hasUpgrade("p",14)) gain = gain.mul(upgradeEffect("p",14))
@@ -181,8 +185,31 @@ function getPointGen() {
 	if(hasMilestone("c",7)) gain = gain.mul(player.c.oil.pow(player.c.entropy).add(1).log2().add(1).floor())
 	if(totalAmmoniaTier() >= 12) gain = gain.mul(n(totalAmmoniaTier() + 1).pow(5).add(1))
 	if(fluorineFluorineCompleted()) gain = gain.mul(player.f.points.max(1))
-    if(player.b.inBorane) gain = gain.pow(0.66686)
+    if(hasUpgrade("p", 111)) gain = gain.mul(upgradeEffect("p", 111))
+	if(hasUpgrade("p", 112)) gain = gain.mul(upgradeEffect("p", 112))
+	if(hasUpgrade("p", 113)) gain = gain.mul(upgradeEffect("p", 113))
+	if(hasUpgrade("h", 16)) gain = gain.mul(upgradeEffect("h", 16))
+	if(hasUpgrade("h", 17)) gain = gain.mul(upgradeEffect("h", 17))
+	if(hasUpgrade("p", 16)) gain = gain.mul(upgradeEffect("p", 16))
+	if(hasUpgrade("p", 17)) gain = gain.mul(upgradeEffect("p", 17))
+	if(hasAchievement('a', 36)) gain = gain.mul(achievementEffect('a', 36))
+
+	if(gain.lt(1)) gain = one
+
+	// ===== 记录未进行任何削弱前的生产量 =====
+    let rawGain = new Decimal(gain);
+
+	if(player.b.inBorane) gain = gain.pow(0.66686)
 	if(player.c.inExtract) gain = gain.pow(0.666)
+
+    // ===== S层挑战11的软上限（基于未削弱的生产量） =====
+    if (player.s && player.s.activeChallenge == 11) {
+        let rootVal = rawGain.add(1).log2().add(1).log2().add(1);
+        if (rootVal.gt(1) && gain.gt(0)) {
+            gain = gain.root(rootVal);
+        }
+    }
+
 	return gain
 }
 
@@ -234,16 +261,25 @@ var displayThings = [
         return `<div style="color:${color}; font-size:20px; margin-top:5px; text-shadow:0 0 10px ${color}; font-weight:bold;">当前挑战：${text}</div>`;
     },
 	function() {
-    	if (hasAchievement("a" ,71)) {
-            return `<div style="color: #FFBB00; font-size: 20px; margin-top: 5px; text-shadow: 0 0 10px ;">终?局: 1e33500 中微子</div>`;
+    	if (hasAchievement("a" ,71)&&!player.s.activeChallenge) {
+            return `<div style="color: #FF0000; font-size: 20px; margin-top: 5px; text-shadow: 0 0 10px ;">？？？: 1e35000 中微子</div>`;
         }
+    },
+	function() {
+        if (typeof player !== 'undefined' && player.s && player.s.activeChallenge == 11) {
+            let rootVal = player.points.add(1).log2().add(1).log2().add(1);
+            return `<div style="font-size: 20px; margin-top: 5px; font-weight: bold;">
+                你的中微子被天意侵蚀，因此获取开 <span style="color: #3FFFFF; text-shadow: 0 0 10px #3FFFFF;">${format(rootVal)}</span> 次根！
+            </div>`;
+        }
+        return '';
     },
 	"群号: 951232913"
 ]
 
 // Determines when the game "ends"
 function isEndgame() {
-	return hasAchievement("a",71) && player.points.gte("1e33500")
+	return hasAchievement("a",71)
 }
 
 

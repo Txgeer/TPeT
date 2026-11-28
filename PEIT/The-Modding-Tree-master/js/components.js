@@ -220,17 +220,24 @@ function loadVue() {
     `
     });
     app.component('challenge', {
-        props: ['layer', 'data'],
-        template: `
+    props: ['layer', 'data'],
+    template: `
         <div v-if="tmp[layer] && tmp[layer].challenges && tmp[layer].challenges[data]!== undefined && tmp[layer].challenges[data].unlocked && !(options.hideChallenges && maxedChallenge(layer, [data]) && !inChallenge(layer, [data]))"
             :class="['challenge', challengeStyle(layer, data), player[layer].activeChallenge === data ? 'resetNotify' : '']" :style="tmp[layer].challenges[data].style">
             <br><h3 v-html="tmp[layer].challenges[data].name"></h3><br><br>
             <button :class="{ longUpg: true, can: true, [layer]: true }" :style="{'background-color': tmp[layer].color}" @click="startChallenge(layer, data)">{{challengeButtonText(layer, data)}}</button><br><br>
             <span v-if="layers[layer].challenges[data].fullDisplay" v-html="run(layers[layer].challenges[data].fullDisplay, layers[layer].challenges[data])"></span>
             <span v-else>
-                <span v-html="tmp[layer].challenges[data].challengeDescription"></span><br>
-                目标:  <span v-if="tmp[layer].challenges[data].goalDescription" v-html="tmp[layer].challenges[data].goalDescription"></span><span v-else>{{format(tmp[layer].challenges[data].goal)}} {{tmp[layer].challenges[data].currencyDisplayName ? tmp[layer].challenges[data].currencyDisplayName : modInfo.pointsName}}</span><br>
-                奖励: <span v-html="tmp[layer].challenges[data].rewardDescription"></span><br>
+                <span v-if="tmp[layer].challenges[data].challengeDescription" v-html="tmp[layer].challenges[data].challengeDescription"></span><br v-if="tmp[layer].challenges[data].challengeDescription">
+                
+                <span v-if="tmp[layer].challenges[data].goalDescription || tmp[layer].challenges[data].goal !== undefined">
+                    目标:  <span v-if="tmp[layer].challenges[data].goalDescription" v-html="tmp[layer].challenges[data].goalDescription"></span><span v-else>{{format(tmp[layer].challenges[data].goal)}} {{tmp[layer].challenges[data].currencyDisplayName ? tmp[layer].challenges[data].currencyDisplayName : modInfo.pointsName}}</span><br>
+                </span>
+                
+                <span v-if="tmp[layer].challenges[data].rewardDescription">
+                    奖励: <span v-html="tmp[layer].challenges[data].rewardDescription"></span><br>
+                </span>
+                
                 <span v-if="layers[layer].challenges[data].rewardDisplay!==undefined">当前: <span v-html="(tmp[layer].challenges[data].rewardDisplay) ? (run(layers[layer].challenges[data].rewardDisplay, layers[layer].challenges[data])) : format(tmp[layer].challenges[data].rewardEffect)"></span></span>
             </span>
             <node-mark :layer="layer" :data="tmp[layer].challenges[data].marked" :offset="20" :scale="1.5"></node-mark>
@@ -310,7 +317,7 @@ function loadVue() {
                 @mousedown="start"
                 @mouseup="stop"
                 @mouseleave="stop"
-                @touchstart="start"
+                @touchstart.passive="start"
                 @touchend="stop"
                 @touchcancel="stop">
             </button>
@@ -363,7 +370,7 @@ function loadVue() {
     <div v-if="tmp[layer] && tmp[layer].buyables && tmp[layer].buyables[data]!== undefined && tmp[layer].buyables[data].unlocked" style="display: grid">
         <button :class="{ buyable: true, tooltipBox: true, can: tmp[layer].buyables[data].canBuy, locked: !tmp[layer].buyables[data].canAfford, bought: player[layer].buyables[data].gte(tmp[layer].buyables[data].purchaseLimit)}"
             :style="[tmp[layer].buyables[data].canBuy ? {'background-color': tmp[layer].color} : {}, size ? {'height': size, 'width': size} : {}, tmp[layer].componentStyles.buyable, tmp[layer].buyables[data].style]"
-            @click="() => { if (!interval) buyBuyable(layer, data); }" :id="'buyable-' + layer + '-' + data" @mousedown="start" @mouseleave="stop" @mouseup="stop" @touchstart="start" @touchend="stop" @touchcancel="stop">
+            @click="() => { if (!interval) buyBuyable(layer, data); }" :id="'buyable-' + layer + '-' + data" @mousedown="start" @mouseleave="stop" @mouseup="stop" @touchstart.passive="start" @touchend="stop" @touchcancel="stop">
             <span v-if="tmp[layer].buyables[data].title"><h2 v-html="tmp[layer].buyables[data].title"></h2><br></span>
             <span :style="{'white-space': 'pre-line'}" v-html="run(layers[layer].buyables[data].display, layers[layer].buyables[data])"></span>
             <node-mark :layer="layer" :data="tmp[layer].buyables[data].marked"></node-mark>
@@ -432,7 +439,7 @@ function loadVue() {
             @mousedown="start" 
             @mouseleave="stop" 
             @mouseup="stop" 
-            @touchstart="start" 
+            @touchstart.passive="start" 
             @touchend="stop" 
             @touchcancel="stop">
             <span v-if="tmp[layer].clickables[data].title"><h2 v-html="tmp[layer].clickables[data].title"></h2><br></span>
@@ -497,7 +504,7 @@ function loadVue() {
             v-if="tmp[layer].grid && player[layer].grid[data]!== undefined && run(layers[layer].grid.getUnlocked, layers[layer].grid, data)" 
             :class="{ tile: true, can: canClick, locked: !canClick, tooltipBox: true,}"
             :style="[canClick ? {'background-color': tmp[layer].color} : {}, gridRun(layer, 'getStyle', player[this.layer].grid[this.data], this.data)]"
-            @click="clickGrid(layer, data)" @mousedown="start" @mouseleave="stop" @mouseup="stop" @touchstart="start" @touchend="stop" @touchcancel="stop">
+            @click="clickGrid(layer, data)" @mousedown="start" @mouseleave="stop" @mouseup="stop" @touchstart.passive="start" @touchend="stop" @touchcancel="stop">
             <span v-if="layers[layer].grid.getTitle"><h3 v-html="gridRun(this.layer, 'getTitle', player[this.layer].grid[this.data], this.data)"></h3><br></span>
             <span :style="{'white-space': 'pre-line'}" v-html="gridRun(this.layer, 'getDisplay', player[this.layer].grid[this.data], this.data)"></span>
             <tooltip v-if="layers[layer].grid.getTooltip" :text="gridRun(this.layer, 'getTooltip', player[this.layer].grid[this.data], this.data)"></tooltip>

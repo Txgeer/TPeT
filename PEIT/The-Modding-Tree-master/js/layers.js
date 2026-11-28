@@ -2,6 +2,9 @@ const NAMES = ["中微子","氢","氦","锂","铍","硼","碳","氮","氧","氟"
 function getAchievementCount() {
     if (!player || !player.a || !player.a.achievements) return 0;
     let count = player.a.achievements.filter(id => id !== '17').length;
+    if (hasMilestone('c', 17)) count = count + upgradeEffect('p',123).toNumber();
+    if (hasUpgrade('p', 123)) count = count + upgradeEffect('p',124).toNumber();
+    if (hasUpgrade('p', 124)) count = count + getBuyableAmount('p',21).add(1).toNumber();
     if (hasUpgrade('h', 55)) count = count * count;
     if (player.o && player.o.balloon instanceof Decimal
         && typeof layers !== 'undefined' && layers.o && typeof layers.o.oxygenBalloonEffect === 'function') {
@@ -112,7 +115,7 @@ function totalAmmoniaTier() {
 addLayer("p", {
     name: "p",
     symbol: "P",
-    position: 1,
+    position: 3,
     startData() { return {
         unlocked: true,
         points: one,
@@ -122,6 +125,7 @@ addLayer("p", {
         balance: 0.5, 
         waves: zero, 
         radiation: zero, 
+        gluonForce: zero
     }},
     resource: "中微子",
     color: "#FFFFFF",
@@ -213,6 +217,40 @@ addLayer("p", {
             currencyInternalName:"points",
             cost: new Decimal(200),
             unlocked(){return hasUpgrade("p",14)||hasUpgrade("p",[this.id])},
+        },
+        16:{
+            title:"人造中微子",
+            description:"中微子加成自身，第二次。",
+            effect(){
+                let effect = player.points.add(1).log2().add(1).log2().add(1)
+                return effect
+            },
+            effectDisplay(){return "x"+format(this.effect())},
+            currencyDisplayName:"中微子",
+            currencyInternalName:"points",
+            cost: new Decimal(1e13),
+            unlocked(){return hasUpgrade("h",28)||hasUpgrade("p",[this.id])},
+        },
+        17:{
+            title:"加速生产 XI",
+            description:"氢能加成中微子。",
+            effect(){
+                let effect = player.h.power.add(1).log2().add(1)
+                return effect
+            },
+            effectDisplay(){return "x"+format(this.effect())},
+            currencyDisplayName:"中微子",
+            currencyInternalName:"points",
+            cost: new Decimal(3e13),
+            unlocked(){return hasUpgrade("h",28)||hasUpgrade("p",[this.id])},
+        },
+        18:{
+            title:"镀金 I",
+            description:"镀金第一行成就以加强这些成就的效果，并解锁新的强相互作用力升级。",
+            currencyDisplayName:"中微子",
+            currencyInternalName:"points",
+            cost: new Decimal(6e13),
+            unlocked(){return hasUpgrade("h",28)||hasUpgrade("p",[this.id])},
         },
         21:{
             title:"粒子加速器",
@@ -1028,7 +1066,7 @@ addLayer("p", {
             }
         },
         93: {
-            title: "升华",
+            title: "‌✝升天‌✝",
             description: "优化光子的公式，并解锁新的锂升级。",
             cost: new Decimal(2000),
             currencyDisplayName: "光子",
@@ -1153,6 +1191,231 @@ addLayer("p", {
                 }
             }
         },
+        101: {
+            title: "单方向的路",
+            description: "开始生产强相互作用力。",
+            cost: new Decimal(1),
+            currencyDisplayName: "胶子",
+            canAfford() {
+                return getBuyableAmount("p", 21).gte(1);
+            },
+            pay() {
+                setBuyableAmount("p", 21, getBuyableAmount("p", 21).sub(1));
+            },
+            unlocked() { return true; },
+            style() {
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {};
+                } else if (canAffordUpgrade(this.layer, this.id)) {
+                    return {'background-color': '#7FFF7F'};
+                } else {
+                    return {};
+                }
+            }
+        },
+        102: {
+            title: "新启程",
+            description: "中微子加成强相互作用力，但效果被强相互作用力降低，同时解锁新的成就与氢升级。",
+            cost: new Decimal(2),
+            currencyDisplayName: "胶子",
+            canAfford() {
+                return getBuyableAmount("p", 21).gte(2);
+            },
+            pay() {
+                setBuyableAmount("p", 21, getBuyableAmount("p", 21).sub(2));
+            },
+            effect() {
+                return player.points.add(1).log(player.p.gluonForce).add(1);
+            },
+            effectDisplay() { return "x" + format(this.effect()); },
+            unlocked() { return true; },
+            style() {
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {};
+                } else if (canAffordUpgrade(this.layer, this.id)) {
+                    return {'background-color': '#7FFF7F'};
+                } else {
+                    return {};
+                }
+            }
+        },
+        111: {
+            title: "！？强强？！",
+            description: "强相互作用力加成中微子。",
+            effect() {
+                return player.p.gluonForce.add(1);
+            },
+            effectDisplay() { return "x" + format(this.effect()); },
+            cost: new Decimal(10),
+            currencyDisplayName: "强相互作用力",
+            currencyInternalName: "gluonForce",
+            currencyLayer: "p",
+            unlocked() { return hasUpgrade("p", 101); },
+            style() {
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {};
+                } else if (canAffordUpgrade(this.layer, this.id)) {
+                    return {'background-color': '#BFFF3F'};
+                } else {
+                    return {};
+                }
+            }
+        },
+        112: {
+            title: "服务器繁忙",
+            description: "胶子加成中微子。",
+            effect() {
+                return getBuyableAmount("p", 21).add(1).pow(getBuyableAmount("p", 21)).add(1);
+            },
+            effectDisplay() { return "x" + format(this.effect()); },
+            cost: new Decimal(100),
+            currencyDisplayName: "强相互作用力",
+            currencyInternalName: "gluonForce",
+            currencyLayer: "p",
+            unlocked() { return hasUpgrade("p", 111); },
+            style() {
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {};
+                } else if (canAffordUpgrade(this.layer, this.id)) {
+                    return {'background-color': '#BFFF3F'};
+                } else {
+                    return {};
+                }
+            }
+        },
+        113: {
+            title: "依旧有用",
+            description: "已完成的成就数量加成中微子。",
+            effect() {
+                let len = getAchievementCount();
+                return new Decimal(len).add(1).pow(len).add(1).floor();
+            },
+            effectDisplay() { return "x" + format(this.effect()); },
+            cost: new Decimal(890),
+            currencyDisplayName: "强相互作用力",
+            currencyInternalName: "gluonForce",
+            currencyLayer: "p",
+            unlocked() { return hasUpgrade("p", 111); },
+            style() {
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {};
+                } else if (canAffordUpgrade(this.layer, this.id)) {
+                    return {'background-color': '#BFFF3F'};
+                } else {
+                    return {};
+                }
+            }
+        },
+        114: {
+            title: "裂隙填补 I",
+            description: "胶子加成氢，并解锁新的氢升级。",
+            effect() {
+                return getBuyableAmount("p", 21).add(1).factorial().add(1);
+            },
+            effectDisplay() { return "x" + format(this.effect()); },
+            cost: new Decimal(1250),
+            currencyDisplayName: "强相互作用力",
+            currencyInternalName: "gluonForce",
+            currencyLayer: "p",
+            unlocked() { return hasUpgrade("p", 111); },
+            style() {
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {};
+                } else if (canAffordUpgrade(this.layer, this.id)) {
+                    return {'background-color': '#BFFF3F'};
+                } else {
+                    return {};
+                }
+            }
+        },
+        121: {
+            title: "自相互作用",
+            description: "胶子降低氦价格。",
+            effect() {
+                return two.pow(two.pow(getBuyableAmount("p", 21).add(1)));
+            },
+            effectDisplay() { return "/" + format(this.effect()); },
+            cost: new Decimal(1000000),
+            currencyDisplayName: "强相互作用力",
+            currencyInternalName: "gluonForce",
+            currencyLayer: "p",
+            unlocked() { return hasUpgrade("p", 18); },
+            style() {
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {};
+                } else if (canAffordUpgrade(this.layer, this.id)) {
+                    return {'background-color': '#BFFF3F'};
+                } else {
+                    return {};
+                }
+            }
+        },
+        122: {
+            title: "海阔天空",
+            description: "胶子加成氢能。",
+            effect() {
+                return getBuyableAmount("p", 21).add(2);
+            },
+            effectDisplay() { return "x" + format(this.effect()); },
+            cost: new Decimal(2000000),
+            currencyDisplayName: "强相互作用力",
+            currencyInternalName: "gluonForce",
+            currencyLayer: "p",
+            unlocked() { return hasUpgrade("p", 18); },
+            style() {
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {};
+                } else if (canAffordUpgrade(this.layer, this.id)) {
+                    return {'background-color': '#BFFF3F'};
+                } else {
+                    return {};
+                }
+            }
+        },
+        123: {
+            title: "旅途",
+            description: "胶子加成已完成的成就数量。",
+            effect() {
+                return getBuyableAmount("p", 21).add(1);
+            },
+            effectDisplay() { return "+" + format(this.effect()); },
+            cost: new Decimal(3000000),
+            currencyDisplayName: "强相互作用力",
+            currencyInternalName: "gluonForce",
+            currencyLayer: "p",
+            unlocked() { return hasUpgrade("p", 18); },
+            style() {
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {};
+                } else if (canAffordUpgrade(this.layer, this.id)) {
+                    return {'background-color': '#BFFF3F'};
+                } else {
+                    return {};
+                }
+            }
+        },
+        124: {
+            title: "长效化",
+            description: "强相互作用力加成已完成的成就数量。",
+            effect() {
+                return player.p.gluonForce.add(1).log2().add(1).floor();
+            },
+            effectDisplay() { return "+" + format(this.effect()); },
+            cost: new Decimal(4000000),
+            currencyDisplayName: "强相互作用力",
+            currencyInternalName: "gluonForce",
+            currencyLayer: "p",
+            unlocked() { return hasUpgrade("p", 18); },
+            style() {
+                if (hasUpgrade(this.layer, this.id)) {
+                    return {};
+                } else if (canAffordUpgrade(this.layer, this.id)) {
+                    return {'background-color': '#BFFF3F'};
+                } else {
+                    return {};
+                }
+            }
+        },
     },
     buyables:{
         11: {
@@ -1170,7 +1433,7 @@ addLayer("p", {
             },
             effect(x){
                 if(hasUpgrade("h",51)){
-                    x = powsoftcap(x,n(30),n(10))
+                    x = powsoftcap(x,one,ten)
                     let a = five.add(buyableEffect("p",12)).pow(x) 
                     if(!hasUpgrade("li",111))a = powsoftcap(a,n(1e30),five)
                     if(hasUpgrade("p",67)&&getBuyableAmount("p",14).gte(1)) a = a.mul(buyableEffect("p",14))
@@ -1194,6 +1457,7 @@ addLayer("p", {
                 return a
             },
             unlocked(){return hasUpgrade("p",21)},
+            style: { width: "225px",height: "225px"}
         },
         12: {
             title: "粒子加速器|桁架",
@@ -1222,6 +1486,7 @@ addLayer("p", {
                 return a
             },
             unlocked(){return hasUpgrade("p",21)&&hasUpgrade("p",31)},
+            style: { width: "225px",height: "225px"}
         },
         13: {
             title: "粒子加速器|相织",
@@ -1247,6 +1512,7 @@ addLayer("p", {
                 return a
             },
             unlocked(){return hasUpgrade("p",54)},
+            style: { width: "225px",height: "225px"}
         },
         14: {
             title: "粒子加速器|核心",
@@ -1271,7 +1537,63 @@ addLayer("p", {
                 return a
             },
             unlocked(){return hasUpgrade("p",67)},
+            style: { width: "225px",height: "225px"}
         },
+        21: {
+            title: "升华",
+            cost(x) {
+                if (x === undefined) x = getBuyableAmount(this.layer, this.id);
+                return Decimal.pow(10, Decimal.pow(10, x));
+            },
+            display() {
+                let text = "升华 <span style='color:#FFFFFF;text-shadow:0 0 10px'>"
+                         + format(this.cost())
+                         + "</span> 中微子以获得 1 胶子，并";
+                if (getBuyableAmount("p", 21).gte(1)) {
+                    text += "强制进行一次第二行重置。";
+                } else {
+                    text += "强制进行一次第一行重置。";
+                }
+                return text;
+            },
+            canAfford() {
+                return player.points.gte(this.cost());
+            },
+            buy() {
+                let currentGluon = getBuyableAmount("p", 21);
+                let currentForce = player.p.gluonForce || zero;
+
+                let savedPUpgrades = player.p.upgrades
+                    ? player.p.upgrades.filter(id => Number(id) >= 100)
+                    : [];
+
+                let resetHHe = currentGluon.gte(1);
+
+                layerDataReset("p");
+                player.points = getStartPoints();
+                player.p.points = getStartPoints();
+                player.p.buyables[21] = currentGluon.add(1);
+                player.p.gluonForce = currentForce;
+                player.p.upgrades = savedPUpgrades;
+
+                if (resetHHe) {
+                    layerDataReset("h",  ['milestones', 'achievements']);
+                    layerDataReset("he", ['milestones', 'achievements']);
+                }
+
+                updateTemp();
+                updateTemp();
+                needCanvasUpdate = true;
+            },
+            unlocked() {
+                return true; 
+            },
+            style() {
+                return {
+                    width: "225px",height: "225px",'background-color': this.canAfford() ? "#7FFF7F" : "#BF8F8F",
+                };
+            }
+        }
     },
     bars: {
         balanceBar: {
@@ -1449,13 +1771,22 @@ addLayer("p", {
             if (player.c.inExtract) gain = gain.pow(0.666);
             player.p.photons = player.p.photons.add(gain.mul(diff));
         }
+        if (hasUpgrade("p", 101)) {
+            let rate = getBuyableAmount("p", 21)
+            if (hasUpgrade("p",102)) rate = rate.mul(upgradeEffect("p",102))
+            if (hasAchievement("a",27)) rate = rate.mul(achievementEffect("a",27))
+            if (hasUpgrade("h",26)) rate = rate.mul(upgradeEffect("h",26))
+            if (hasUpgrade("h",27)) rate = rate.mul(upgradeEffect("h",27))
+            if (hasUpgrade("h",28)) rate = rate.mul(upgradeEffect("h",28))
+            player.p.gluonForce = player.p.gluonForce.add(rate.mul(diff));
+        }
     },
     tabFormat: {
         "中微子": {   
             content: [
                 "main-display",
                 "p",
-                "buyables",
+                ["buyables", [1]],
                 ["upgrades",[1,2,3,4,5]],
             ],
         }, 
@@ -1510,6 +1841,41 @@ addLayer("p", {
                 minHeight: "100vh"
             }
         },
+        "胶子": {
+            content: [
+                "main-display",
+                ["display-text", function(){ return "你有 <span style='color:#7FFF7F;text-shadow:0 0 10px'>"+format(getBuyableAmount("p",21))+"</span> 胶子"; }],
+                ["buyables", [2]],
+                ["upgrades", [10]],
+            ],
+            unlocked() { return player.s.activeChallenge; },
+            buttonStyle: { 'border-color': '#7FFF7F' },
+            style: {
+                background: "linear-gradient(135deg, #000000, #2F3F2F)",
+                minHeight: "100vh"
+            }
+        },
+        "强相互作用力": {
+            content: [
+                "main-display",
+                ["display-text", function(){ 
+                    let rate = getBuyableAmount("p", 21);
+                    if (hasUpgrade("p",102)) rate = rate.mul(upgradeEffect("p",102))
+                    if (hasAchievement("a",27)) rate = rate.mul(achievementEffect("a",27))
+                    if (hasUpgrade("h",26)) rate = rate.mul(upgradeEffect("h",26))
+                    if (hasUpgrade("h",27)) rate = rate.mul(upgradeEffect("h",27))
+                    if (hasUpgrade("h",28)) rate = rate.mul(upgradeEffect("h",28))
+                    return "你有 <span style='color:#BFFF3F;text-shadow:0 0 10px'>"+format(player.p.gluonForce)+"</span> 强相互作用力 (+<span style='color:#BFFF3F;text-shadow:0 0 10px'>" + format(rate) + "</span>/s)"; 
+                }],
+                ["upgrades", [11,12]],
+            ],
+            unlocked() { return hasUpgrade("p",101); },
+            buttonStyle: { 'border-color': '#BFFF3F' },
+            style: {
+                background: "linear-gradient(135deg, #000000, #2F3F2=1F)",
+                minHeight: "100vh"
+            }
+        },
     },
     style: {
         background: "linear-gradient(135deg, #000000, #3F3F3F)",
@@ -1556,6 +1922,7 @@ addLayer("h", {
         : false; },
     gainMult() {
         let mult = one
+        if (fluorineHeliumCompleted()) mult = mult.mul(10);
         if(hasUpgrade("h",15)) mult = mult.add(upgradeEffect("h",15))
         if(hasUpgrade("h",22)) mult = mult.mul(upgradeEffect("h",22))
         if(hasUpgrade("h",13)) mult = mult.mul(upgradeEffect("h",13))
@@ -1577,6 +1944,8 @@ addLayer("h", {
 	    if(hasAchievement('a', 16)) mult = mult.mul(achievementEffect('a', 16))
         if(hasMilestone("c",11)) mult = mult.mul(player.c.oil.pow(player.c.points).add(1).log2().add(1))
         if(hasUpgrade("f",11)) mult = mult.mul(upgradeEffect("f",11))
+        if(hasUpgrade("p",114)) mult = mult.add(upgradeEffect("p",114))
+        if(hasUpgrade("h",18)) mult = mult.mul(upgradeEffect("h",18))
         if(totalAmmoniaTier() >= 10) mult = mult.mul(n(totalAmmoniaTier() + 1).pow(4).add(1));
         return mult
     },
@@ -1606,6 +1975,7 @@ addLayer("h", {
                 let effect = one
                 if(!hasUpgrade("o",21)) effect = effect.add(player.h.points.add(1).mul(10).log(10))
                 if(hasUpgrade("o",21)) effect = effect.add(player.h.points.add(1).ln().add(1))
+                if(hasUpgrade("h",18)) effect = effect.add(player.h.points.add(1).mul(2).add(1).pow(2).add(1))
                 return effect
             },
             effectDisplay(){return "x"+format(this.effect())},
@@ -1663,7 +2033,37 @@ addLayer("h", {
             currencyDisplayName: "气球",
             currencyInternalName: "balloon",
             currencyLayer: "h",
-        },   
+        }, 
+        16:{
+            title:"孙笑氚",
+            description:"已购买的中微子升级数量加成中微子。",
+            effect() {
+                return new Decimal(player.p.upgrades.length).add(1).pow(2).add(1)
+            },
+            effectDisplay(){return "x"+format(this.effect())},
+            cost: new Decimal(258),
+            unlocked(){return (player.s.activeChallenge)},
+        }, 
+        17:{
+            title:"三氢阳离子",
+            description:"已购买的氢升级数量加成中微子。",
+            effect() {
+                return new Decimal(player.h.upgrades.length).add(1).pow(2).add(1)
+            },
+            effectDisplay(){return "x"+format(this.effect())},
+            cost: new Decimal(600),
+            unlocked(){return (player.s.activeChallenge)},
+        }, 
+        18:{
+            title:"三原子氢",
+            description:"强相互作用力加成氢，并优化 氢原子 的公式。",
+            effect() {
+                return player.p.gluonForce.add(1).pow(0.5).add(1)
+            },
+            effectDisplay(){return "x"+format(this.effect())},
+            cost: new Decimal(1500),
+            unlocked(){return (player.s.activeChallenge)},
+        }, 
         21:{
             title:"氢核外电子",
             description:"小幅加成中微子获取。",
@@ -1711,7 +2111,37 @@ addLayer("h", {
             currencyDisplayName: "气球",
             currencyInternalName: "balloon",
             currencyLayer: "h",
-        },   
+        }, 
+        26:{
+            title:"新启程 II",
+            description:"氢加成强相互作用力，但效果被强相互作用力降低。",
+            effect(){
+                return player.points.add(1).log(player.p.gluonForce).add(1);
+            },
+            effectDisplay(){return "x"+format(this.effect())},
+            cost: new Decimal(1000000),
+            unlocked(){return hasUpgrade("p",102)},
+        }, 
+        27:{
+            title:"水合氢离子",
+            description:"已购买的中微子升级数量加成强相互作用力。",
+            effect() {
+                return new Decimal(player.p.upgrades.length).add(1).log2().add(1)
+            },
+            effectDisplay(){return "x"+format(this.effect())},
+            cost: new Decimal(3000000),
+            unlocked(){return hasUpgrade("p",102)},
+        }, 
+        28:{
+            title:"水合二氢离子",
+            description:"已购买的氢升级数量加成强相互作用力，并解锁新的中微子升级。",
+            effect() {
+                return new Decimal(player.h.upgrades.length).add(1).log2().add(1)
+            },
+            effectDisplay(){return "x"+format(this.effect())},
+            cost: new Decimal(6000000),
+            unlocked(){return hasUpgrade("p",102)},
+        }, 
         31:{
             title:"氢气分子",
             description:" 氢能加成氢。",
@@ -2255,7 +2685,8 @@ addLayer("h", {
     },
     HpowerGet(){
         if (player.h.points.lt(0)) return zero;
-        let get = player.h.points.div(2).root(2)
+        let exp = hasMilestone("c",17) ? 3 : 2;
+        let get = player.h.points.div(2).root(exp)
         if(hasMilestone("c",1)) get = get.div(eight.root(2))
         if(hasMilestone("h",3)) get = get.mul(2)
         if(hasUpgrade("h",32)) get = get.mul(upgradeEffect("h",32))
@@ -2270,6 +2701,7 @@ addLayer("h", {
         if(hasUpgrade("b",33)) get = get.mul(upgradeEffect("b",33))
         if(hasUpgrade("o",24)) get = get.mul(upgradeEffect("o",24))
         if(hasMilestone("c",14)) get = get.mul(pala(player.c.oil,player.c.oil.add(1).log2().add(1)).add(1).log(2).add(1))
+        if(hasMilestone("p",122)) get = get.mul(upgradeEffect("p",122))
 
         if (!hasUpgrade('c', 13)) {
             if (get.gte(1e61)) get = powsoftcap(get, layers.h.HpowerGetsoftcap1start(), three);
@@ -2392,13 +2824,27 @@ addLayer("h", {
     },
     onPrestige: function() {
         if (!hasMilestone("h",1)) {
-            player.p.upgrades = [];
+            let savedGluon = player.p.buyables && player.p.buyables[21] ? player.p.buyables[21] : zero;
+            let savedForce = player.p.gluonForce || zero;
+            let savedPUpgrades = player.p.upgrades ? player.p.upgrades.filter(id => Number(id) >= 100) : [];
+
+            player.p.upgrades = savedPUpgrades;
             player.p.buyables = getStartBuyables('p');
+            
+            player.p.buyables[21] = savedGluon;
+            player.p.gluonForce = savedForce;
         } else if (!hasMilestone("h",2)) {
+            let savedGluon = player.p.buyables && player.p.buyables[21] ? player.p.buyables[21] : zero;
+            let savedForce = player.p.gluonForce || zero;
+            let savedPUpgrades = player.p.upgrades ? player.p.upgrades.filter(id => Number(id) >= 100) : [];
+
+            player.p.upgrades = savedPUpgrades;
             player.p.buyables = getStartBuyables('p');
-        } else {
+            
+            player.p.buyables[21] = savedGluon;
+            player.p.gluonForce = savedForce;
         }
-    }
+    },
 })
 /*
 ////
@@ -2464,7 +2910,8 @@ addLayer("he", {
         if(hasUpgrade("o",33)) mult = mult.div(upgradeEffect("o",33))
         if(hasUpgrade("o",34)) mult = mult.div(upgradeEffect("p",96))
         if(hasUpgrade('f',32)) mult = mult.div(upgradeEffect('f',32))
-        if(hasMilestone("ne",5)) mult = mult.div(getBuyableAmount("ne", 22).add(1).pow(getBuyableAmount("ne", 22).mul(player.ne.points)).add(1))
+        if(hasMilestone("ne",5)) mult = mult.div(getBuyableAmount("ne", 22).add(1).pow(getBuyableAmount("ne", 22).mul(player.ne.points)))
+        if(hasUpgrade('p',121)) mult = mult.div(upgradeEffect('p',121))
         return mult
     },
     gainExp() {
@@ -2930,6 +3377,7 @@ addLayer("he", {
                 return n(100);
             },
             unlocked(){return hasMilestone("h",2)},
+            style: { width: "225px",height: "225px"}
         },
         12:{
             title: "氦-4",
@@ -2959,6 +3407,7 @@ addLayer("he", {
                 return n(100);
             },
             unlocked(){return hasMilestone("h",2)},
+            style: { width: "225px",height: "225px"}
         },
     },
     milestones:{
@@ -3447,7 +3896,7 @@ addLayer("li", {
         if(hasUpgrade("o",33)) mult = mult.div(upgradeEffect("o",33))
         if(hasUpgrade("o",34)) mult = mult.div(upgradeEffect("p",96))
         if(hasUpgrade("f",12)) mult = mult.div(upgradeEffect("f",12))
-        if(hasMilestone("ne",5)) mult = mult.div(getBuyableAmount("ne", 22).add(1).pow(getBuyableAmount("ne", 22).mul(player.ne.points)).add(1))
+        if(hasMilestone("ne",5)) mult = mult.div(getBuyableAmount("ne", 22).add(1).pow(getBuyableAmount("ne", 22).mul(player.ne.points)))
         return mult
     },
     gainExp() {
@@ -4525,6 +4974,7 @@ addLayer("be", {
         : false; },
     gainMult() {
         let mult = one
+        if (fluorineHeliumCompleted()) mult = mult.mul(10);
         if(hasUpgrade("b",43)) mult = mult.mul(layers.li.LiboostBe())
         if(hasMilestone("he",10)) mult = mult.mul(layers.he.temPointEffect6())
         if(hasUpgrade('be', 23)) mult = mult.mul(upgradeEffect('be', 23))
@@ -4941,7 +5391,7 @@ addLayer("b", {
         if(hasUpgrade("o",33)) mult = mult.div(upgradeEffect("o",33))
         if(hasUpgrade("f",14)) mult = mult.div(upgradeEffect("f",14))
         if(hasMilestone("ne",1)) mult = mult.div(player.ne.balloon.add(1).pow(player.ne.balloon.add(1).log2().add(1)).add(1).pow(player.ne.balloon.add(1).pow(player.ne.balloon.add(1).log2().add(1)).add(1)).add(1))
-        if(hasMilestone("ne",5)) mult = mult.div(getBuyableAmount("ne", 22).add(1).pow(getBuyableAmount("ne", 22).mul(player.ne.points)).add(1))
+        if(hasMilestone("ne",5)) mult = mult.div(getBuyableAmount("ne", 22).add(1).pow(getBuyableAmount("ne", 22).mul(player.ne.points)))
         return mult
     },
     gainExp() {
@@ -5017,7 +5467,21 @@ addLayer("b", {
         }
         for (let r in OTHER_LAYERS) {
             for (let lr in OTHER_LAYERS[r]) {
-                if (lr !== this.layer) layerDataReset(lr, keep);
+                if (lr !== this.layer) {
+                    if (lr === "p") {
+                        let savedGluon = player.p.buyables && player.p.buyables[21] ? player.p.buyables[21] : zero;
+                        let savedForce = player.p.gluonForce || zero;
+                        let savedPUpgrades = player.p.upgrades ? player.p.upgrades.filter(id => Number(id) >= 100) : [];
+                        
+                        layerDataReset(lr, keep);
+                        
+                        player.p.buyables[21] = savedGluon;
+                        player.p.gluonForce = savedForce;
+                        player.p.upgrades = savedPUpgrades;
+                    } else {
+                        layerDataReset(lr, keep);
+                    }
+                }
             }
         }
 
@@ -6764,10 +7228,16 @@ addLayer("c", {
             unlocked(){return hasMilestone("c",14)},
         },
         16:{
-            requirementDescription: "2250000 原油",
+            requirementDescription: "2222222 原油",
             effectDescription: "减益：削弱锂的第三个效果；解锁甲醇。",
-            done(){return player.c.oil.gte(2250000)},
+            done(){return player.c.oil.gte(222222)},
             unlocked(){return hasMilestone("c",15)},
+        },
+        17:{
+            requirementDescription: "2250000 原油",
+            effectDescription: "减益：削弱氢能的指数；解锁水。",
+            done(){return player.c.oil.gte(2250000)},
+            unlocked(){return hasMilestone("c",16)},
         },
     },
     oilGainFloor(){
@@ -6812,7 +7282,6 @@ addLayer("c", {
                 ],
                 ["clickables",[2]],
                 ["display-text","注：每一个原油里程碑都会给你一个减益和一种新的原油副产品！"],
-                "milestones",
                 ["display-text",
                     function(){ if(hasMilestone("c",1)) return "石油气：加成电子 <span style='color:#7777FF;text-shadow:0 0 10px'>"+format(player.c.entropy.add(1).pow(player.c.oil).add(1).log2().add(1).floor())+"</span> 倍"; }
                 ],
@@ -6861,6 +7330,22 @@ addLayer("c", {
                 ["display-text",
                     function(){ if(hasMilestone("c",16)) return "甲醇：加成氮 <span style='color:#FFFFFF;text-shadow:0 0 10px'>"+format(player.c.entropy.add(1).pow(2).add(1))+"</span> 倍"; }
                 ],
+                ["display-text",
+                    function(){ if(hasMilestone("c",16)) return "水：加成已完成的成就个数 <span style='color:#FFFF3F;text-shadow:0 0 10px'>"+format(player.c.oil.add(2))+"</span> 倍"; }
+                ],
+            ],
+            unlocked(){ return hasMilestone('n', 8); }
+        },
+        "原油里程碑": {
+            content: [
+                "main-display",
+                "prestige-button",
+                ["display-text",
+                    function(){ return "你有 <span style='color:#FF66DD;text-shadow:0 0 10px'>"+format(player.h.power)+"</span> 氢能"; }
+                ],
+                ["clickables",[2]],
+                ["display-text","注：每一个原油里程碑都会给你一个减益和一种新的原油副产品！"],
+                "milestones",
             ],
             unlocked(){ return hasMilestone('n', 8); }
         },
@@ -6992,7 +7477,21 @@ addLayer("n", {
         }
         for (let r in OTHER_LAYERS) {
             for (let lr in OTHER_LAYERS[r]) {
-                if (lr !== this.layer) layerDataReset(lr, keep);
+                if (lr !== this.layer) {
+                    if (lr === "p") {
+                        let savedGluon = player.p.buyables && player.p.buyables[21] ? player.p.buyables[21] : zero;
+                        let savedForce = player.p.gluonForce || zero;
+                        let savedPUpgrades = player.p.upgrades ? player.p.upgrades.filter(id => Number(id) >= 100) : [];
+                        
+                        layerDataReset(lr, keep);
+                        
+                        player.p.buyables[21] = savedGluon;
+                        player.p.gluonForce = savedForce;
+                        player.p.upgrades = savedPUpgrades;
+                    } else {
+                        layerDataReset(lr, keep);
+                    }
+                }
             }
         }
 
@@ -7259,7 +7758,7 @@ addLayer("n", {
                 if (!allDone) return;
                 player.n.ammoniaHoldTime = (player.n.ammoniaHoldTime || 0) + 0.05;
                 if (player.n.ammoniaHoldTime >= 1) {
-                    totalAmmoniaTier() += 1;
+                    player.n.ammoniaTier += 1;
                     player.n.ammoniaHoldTime = 0;
                     player.n.hydrogenInjected = false;
                     player.n.nitrogenInjected = false;
@@ -7274,7 +7773,7 @@ addLayer("n", {
                     return {
                         width: "800px",
                         'background-color': "#77bf5f",
-                        'box-shadow': '0 0 12px #5fbf4f, inset 0 1px 2px rgba(255,255,255,0.3)',
+                        'box-shadow': '0 0 10px #5fbf4f, inset 0 1px 2px rgba(255,255,255,0.3)',
                         'cursor': 'default',
                         'opacity': '1',
                         'filter': 'none',
@@ -7395,7 +7894,7 @@ addLayer("n", {
             6: { h: "1e25200", n: "1e3215", c: "1e3370", o: "55000" }, 
             7: { h: "1e26850", n: "1e3230", c: "1e3645", o: "60000" }, 
             8: { h: "1e27850", n: "1e3230", c: "1e3850", o: "685000" }, 
-            9: { h: "1e31250", n: "1e3485", c: "1e5200", o: "2000000" }, 
+            9: { h: "1e31200", n: "1e3480", c: "1e5200", o: "2000000" }, 
             10: { h: "1e31500", n: "1e3550", c: "1e5275", o: "4000000" }, 
             11: { h: "1e31600", n: "1e3600", c: "1e5280", o: "6000000" }, 
             12: { h: "1e32100", n: "1e3690", c: "1e5380", o: "8e14" }, 
@@ -8014,11 +8513,11 @@ addLayer("f", {
         22: {
             name: "氟化-碳",
             challengeDescription: "在氟化-硼的基础上，重置你的碳，并禁用熵。",
-            goal: new Decimal("5e1970"),
-            goalDescription: "5e1970 中微子。",
+            goal: new Decimal("1e1970"),
+            goalDescription: "1e1970 中微子。",
             rewardDescription: "见氟化奖励。",
             canComplete() {
-                return player.points.gte("5e1970");
+                return player.points.gte("1e1970");
             },
             onEnter() {
                 player.points = zero;
@@ -8068,11 +8567,11 @@ addLayer("f", {
         23: {
             name: "氟化-氮",
             challengeDescription: "在氟化-碳的基础上，重置你的氮。",
-            goal: new Decimal("1e1972"),
-            goalDescription: "1e1972 中微子。",
+            goal: new Decimal("1e1971"),
+            goalDescription: "1e1971 中微子。",
             rewardDescription: "见氟化奖励。",
             canComplete() {
-                return player.points.gte("1e1972");
+                return player.points.gte("1e1971");
             },
             onEnter() {
                 player.points = zero;
@@ -8123,11 +8622,11 @@ addLayer("f", {
         31: {
             name: "氟化-氧",
             challengeDescription: "在氟化-氮的基础上，重置你的氧。",
-            goal: new Decimal("3e1972"),
-            goalDescription: "3e1972 中微子。",
+            goal: new Decimal("1e1972"),
+            goalDescription: "1e1972 中微子。",
             rewardDescription: "见氟化奖励。",
             canComplete() {
-                return player.points.gte("3e1972");
+                return player.points.gte("1e1972");
             },
             onEnter() {
                 player.points = zero;
@@ -8391,7 +8890,7 @@ addLayer("f", {
                             html += "<b style='color:#7FFF3F;text-shadow:0 0 10px'>氟化-氦效果</b><br>";
                             html += "解锁新的氟升级。<br>";
                             html += "优化 温度点效果|翕兹 的公式。<br>";
-                            html += "加成电子 10 倍。<br>";
+                            html += "加成中微子，氢，铍和电子 10 倍。<br>";
                         }
 
                         return html;
@@ -8446,7 +8945,7 @@ addLayer("ne", {
         if(hasUpgrade("b",93)) mult = mult.div(upgradeEffect("b",93))
         if(hasUpgrade("b",94)) mult = mult.div(upgradeEffect("b",94))
         if(hasMilestone("he",17)) mult = mult.div(layers.he.temPointEffect12())
-        if(hasMilestone("ne",2)) mult = mult.div(getBuyableAmount("ne", 22).add(1).pow(getBuyableAmount("ne", 22).mul(player.ne.points)).add(1))
+        if(hasMilestone("ne",2)) mult = mult.div(getBuyableAmount("ne", 22).add(1).pow(getBuyableAmount("ne", 22).mul(player.ne.points)))
         if(hasUpgrade('f',33)) mult = mult.div(upgradeEffect('f',33))
         if(hasUpgrade('f',34)) mult = mult.div(upgradeEffect('f',34))
         if(hasAchievement('a',71)) mult = mult.div(achievementEffect('a',71))
@@ -8487,13 +8986,13 @@ addLayer("ne", {
             requirementDescription: "9 氖",
             effectDescription: "解锁新的氟化挑战。",
             done(){return player.ne.points.gte(9)},
-            unlocked(){return hasMilestone("ne",2)},
+            unlocked(){return hasMilestone("ne",3)},
         },
         5:{
             requirementDescription: "10 氖",
             effectDescription: "氖光灯也同样降低氦，锂和硼的价格。",
             done(){return player.ne.points.gte(10)},
-            unlocked(){return hasMilestone("ne",2)},
+            unlocked(){return hasMilestone("ne",4)},
         },
     },
     buyables: {
@@ -8632,12 +9131,12 @@ addLayer("ne", {
                     function(){ return "氖光灯数量：<span style='color:#FF6600;text-shadow:0 0 10px'>"+formatWhole(getBuyableAmount("ne", 22))+"</span>"; }
                 ],
                 ["display-text",
-                    function(){ return "氖光灯效果：降低氖价格 / <span style='color:#FF6600;text-shadow:0 0 10px'>"+formatWhole(getBuyableAmount("ne", 22).add(1).pow(getBuyableAmount("ne", 22).mul(player.ne.points)).add(1))+"</span> "; }
+                    function(){ return "氖光灯效果：降低氖价格 / <span style='color:#FF6600;text-shadow:0 0 10px'>"+formatWhole(getBuyableAmount("ne", 22).add(1).pow(getBuyableAmount("ne", 22).mul(player.ne.points)))+"</span> "; }
                 ],
                 "buyables",
                 "clickables",
             ],
-            unlocked(){ return true; }
+            unlocked(){ return hasMilestone("ne", 2); }
         },
     },    
     style: {
@@ -8653,6 +9152,7 @@ addLayer("a", {
     }},
     color: "#FFFF3F",
     row: "side",
+    position: 1,
     tooltip() {
         return ("成就")
     },
@@ -8663,19 +9163,40 @@ addLayer("a", {
             done() {return player.points.gte(1e5)}, 
             tooltip: "获得 100000 中微子。<br>奖励：+1 中微子获取。", 
             effect() {return one},
-            unlocked: true
+            unlocked: true,
+            style() {
+                if (hasUpgrade("p",18)) {
+                    return {'background-color': '#DFBF1F','box-shadow': '0 0 10px #bf9f1f, inset 0 1px 2px rgba(255,255,255,0.3)'};
+                } else {
+                    return {};
+                }
+            }
         },
         12: {
             name: "十万氢气",
             done() {return player.h.points.gte(1e5)}, 
             tooltip: "要求：获得 100000 氢。<br>奖励：解锁新的氢升级。", 
-            unlocked: true
+            unlocked: true,
+            style() {
+                if (hasUpgrade("p",18)) {
+                    return {'background-color': '#DFBF1F','box-shadow': '0 0 10px #bf9f1f, inset 0 1px 2px rgba(255,255,255,0.3)'};
+                } else {
+                    return {};
+                }
+            }
         },
         13: {
             name: "热气球",
             done() {return player.h.balloon.gte(6)}, 
             tooltip: "要求：获得 6 气球。<br>奖励：取消转化氢的限制。", 
-            unlocked: true
+            unlocked: true,
+            style() {
+                if (hasUpgrade("p",18)) {
+                    return {'background-color': '#DFBF1F','box-shadow': '0 0 10px #bf9f1f, inset 0 1px 2px rgba(255,255,255,0.3)'};
+                } else {
+                    return {};
+                }
+            }
         },
         14: {
             name: "氦人听闻",
@@ -8690,16 +9211,30 @@ addLayer("a", {
             },
             effect() {
                 let len = getAchievementCount();
-                if (hasAchievement('a', 42)) len = len * achievementEffect('a', 42);
-                return new Decimal(len).add(1).pow(0.5).add(1);
+                let exp = hasUpgrade("p",18) ? 0.75 : 0.5;
+                return new Decimal(len).add(1).pow(exp).add(1);
             },
-            unlocked: true
+            unlocked: true,
+            style() {
+                if (hasUpgrade("p",18)) {
+                    return {'background-color': '#DFBF1F','box-shadow': '0 0 10px #bf9f1f, inset 0 1px 2px rgba(255,255,255,0.3)'};
+                } else {
+                    return {};
+                }
+            }
         },
         15: {
             name: "勘探丰度",
             done() {return player.li.points.gte(8)}, 
             tooltip: "获得 8 锂。<br>奖励：第二层不再重置任何东西。", 
-            unlocked: true
+            unlocked: true,
+            style() {
+                if (hasUpgrade("p",18)) {
+                    return {'background-color': '#DFBF1F','box-shadow': '0 0 10px #bf9f1f, inset 0 1px 2px rgba(255,255,255,0.3)'};
+                } else {
+                    return {};
+                }
+            }
         },
         16: {
             name: "讲个冷笑话",
@@ -8714,15 +9249,30 @@ addLayer("a", {
             },
             effect() {
                 let len = getAchievementCount();
-                return new Decimal(len).add(1).pow(0.4).add(1);
+                let exp = hasUpgrade("p",18) ? 0.5 : 0.4;
+                return new Decimal(len).add(1).pow(exp).add(1);
             },
-            unlocked: true
+            unlocked: true,
+            style() {
+                if (hasUpgrade("p",18)) {
+                    return {'background-color': '#DFBF1F','box-shadow': '0 0 10px #bf9f1f, inset 0 1px 2px rgba(255,255,255,0.3)'};
+                } else {
+                    return {};
+                }
+            }
         },
         17: {
             name: "没完了是吧",
             done() {return player.he.clicks.gte(1000)||hasAchievement("a",17)},
             tooltip: "在一次第二行或更高的重置内点击 1000 次冷却氦按钮。",
-            unlocked() {return hasAchievement("a",17)}
+            unlocked() {return hasAchievement("a",17)},
+            style() {
+                if (hasUpgrade("p",18)) {
+                    return {'background-color': '#DFBF1F','box-shadow': '0 0 10px #bf9f1f, inset 0 1px 2px rgba(255,255,255,0.3)'};
+                } else {
+                    return {};
+                }
+            }
         },
         //图片还在制作中!
         21: {
@@ -8809,6 +9359,23 @@ addLayer("a", {
             },
             unlocked() {return hasAchievement("a",16)}
         },
+        27: {
+            name: "获得升级！",
+            done() {return player.p.gluonForce.gte(3000)},
+            tooltip: function() {
+                if (hasAchievement(this.layer, this.id)) {
+                    let eff = achievementEffect(this.layer, this.id);
+                    return `要求：获得 3000 强相互作用力。<br>奖励：已完成的成就个数加成强相互作用力。<br>当前：${format(eff)}x`;
+                } else {
+                    return `要求：获得 3000 强相互作用力。<br>奖励：已完成的成就个数加成强相互作用力。<br>当前：1.00x`;
+                }   
+            },
+            effect() {
+                let len = getAchievementCount();
+                return new Decimal(len).add(1).pow(two.pow(0.5).sub(1)).add(1);
+            },
+            unlocked() {return hasUpgrade("p",102)}
+        },
         31: {
             name: "硼胀",
             done() {return player.b.borane5.gte(1000)},
@@ -8890,6 +9457,22 @@ addLayer("a", {
                 return new Decimal(len).add(1).pow(0.66686).add(1).floor();
             },
             unlocked() {return hasAchievement("a",26)}
+        },
+        36: {
+            name: "冷气球",
+            done() {return player.he.balloon.gte(10)},
+            tooltip: function() {
+                if (hasAchievement(this.layer, this.id)) {
+                    let eff = achievementEffect(this.layer, this.id);
+                    return `要求：获得 10 氦气球。<br>奖励：气球也可以加成中微子。<br>当前：${format(eff)}x`;
+                } else {
+                    return `要求：获得 10 氦气球。<br>奖励：气球也可以加成中微子。<br>当前：1.00x`;
+                }   
+            },
+            effect() {
+                return player.h.balloon.add(2);
+            },
+            unlocked() {return hasUpgrade("p",102)}
         },
         41: {
             name: "天嘿了",
@@ -9022,13 +9605,13 @@ addLayer("a", {
         },
         71: {
             name: "结束了？",
-            done() {return player.b.points.gte(343)},
+            done() {return player.b.points.gte(333)},
             tooltip: function() {
                 if (hasAchievement(this.layer, this.id)) {
                     let eff = achievementEffect(this.layer, this.id);
-                    return `要求：获得 343 硼。<br>奖励：已完成的成就个数降低氖价格，并解锁终局条件。<br>当前：/${format(eff)}`;
+                    return `要求：获得 333 硼。<br>奖励：已完成的成就个数降低氖价格，并解锁？？？<br>当前：/${format(eff)}`;
                 } else {
-                    return `要求：获得 343 硼。<br>奖励：已完成的成就个数加成氖价格，并解锁终局条件。<br>当前：/1.00`;
+                    return `要求：获得 333 硼。<br>奖励：已完成的成就个数加成氖价格，并解锁？？？<br>当前：/1.00`;
                 }
             },
             effect() {
@@ -9063,6 +9646,7 @@ addLayer("t", {
     }},
     color: "#39C5BB",
     row: "side",
+    position: 2,
     tooltip() {
         return ("科学")
     },
@@ -9183,6 +9767,76 @@ addLayer("t", {
     },
     style: {
         background: "linear-gradient(135deg, #000000, #1F3F3F)",
+        minHeight: "100vh"
+    },
+})
+addLayer("s", {
+    name: "s",
+    symbol: "S",
+    startData() { return {
+        unlocked: true,         
+        activeChallenge: null, 
+    }},
+    color: "#FF0000",
+    row: "side",
+    position: 4,               
+    layerShown() { return player.points.gte("1e35000")||player.s.activeChallenge; },
+    tooltip() {
+        return ("？？？")
+    },
+    challenges: {
+        11: {
+            name: "电子能级跃迁与核聚变 I",
+            challengeDescription: "无法退出。强制进行一次第五行重置。获得巨大的削弱。", 
+            rewardDescription: "解锁？？？。",
+            
+            canComplete() {
+                return false;
+            },
+            canExit: false,
+            
+            exitButtonText: "无法退出",
+            confirmText: "警告：进入此挑战后你将无法退出！\n并且会强制重置前四行与基本粒子（P）层的所有进度。\n\n确定要进入吗？",
+            
+            onEnter() {
+                layerDataReset("p");
+                player.points = getStartPoints();
+
+                for (let lr in layers) {
+                    if (layers[lr].row !== undefined && typeof layers[lr].row === "number" && layers[lr].row <= 3) {
+                        layerDataReset(lr);
+                    }
+                }
+                
+                fixSave();
+                updateTemp();
+                updateTemp();
+                needCanvasUpdate = true;
+
+                switchBgm(CHALLENGE_BGM);
+            },
+            style() { return { width: "900px" } },
+            unlocked() {
+                return true;
+            }
+        },
+    },
+    tabFormat:{
+        '？？？':{
+            content:[
+                'challenges',
+            ],
+        },
+        '削弱':{
+            content:[
+                ["display-text",
+                    function(){ if(player.s.activeChallenge) return "0.中微子获得一个软上限。"; }
+                ],   
+            ],
+        },
+    },
+    style: {
+        background: "linear-gradient(135deg, #FF0000, #000000, #FF0000)",
         minHeight: "100vh"
     },
 })

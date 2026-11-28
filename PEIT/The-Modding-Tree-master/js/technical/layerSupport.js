@@ -44,10 +44,14 @@ function updateLayers(){
     TERR_LAYERS = {}
     OTHER_LAYERS = {}
     for (layer in layers){
-        setuplayer(layer)
+        setupLayer(layer)
     }
     for (row in OTHER_LAYERS) {
-        OTHER_LAYERS[row].sort((a, b) => (a.position > b.position) ? 1 : -1)
+        OTHER_LAYERS[row].sort((a, b) => {
+            if (a.position > b.position) return 1;
+            if (a.position < b.position) return -1;
+            return 0;
+        })
         for (layer in OTHER_LAYERS[row])
             OTHER_LAYERS[row][layer] = OTHER_LAYERS[row][layer].layer 
     }
@@ -64,7 +68,7 @@ function updateLayers(){
     updateHotkeys()
 }
 
-function setuplayer(layer){
+function setupLayer(layer){
     layers[layer].layer = layer
     if (layers[layer].upgrades){
         setRowCol(layers[layer].upgrades)

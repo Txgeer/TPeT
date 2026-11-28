@@ -139,7 +139,7 @@ var systemComponents = {
     'info-tab': {
     data() {
         return {
-            engineVersion: '3.2.2'
+            engineVersion: '3.2.3'
         };
     },
     template: `

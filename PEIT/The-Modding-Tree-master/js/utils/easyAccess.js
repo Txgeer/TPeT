@@ -1,19 +1,11 @@
-
 function hasUpgrade(layer, id) {
 	return ((player[layer].upgrades.includes(toNumber(id)) || player[layer].upgrades.includes(id.toString())) && !tmp[layer].deactivated)
 }
 
 function hasMilestone(layer, id) {
-    try {
-        if (typeof player === 'undefined' || !player) return false;
-        const layerData = player[layer];
-        if (!layerData || typeof layerData !== 'object') return false;
-        const milestones = layerData.milestones;
-        if (!milestones || typeof milestones !== 'object') return false;
-        return !!milestones[id];
-    } catch(e) {
-        return false;
-    }
+    if (!player[layer] || !Array.isArray(player[layer].milestones)) return false;
+    return (player[layer].milestones.includes(toNumber(id)) ||
+            player[layer].milestones.includes(id.toString())) && !tmp[layer].deactivated;
 }
 
 function hasAchievement(layer, id) {
@@ -92,11 +84,20 @@ function achievementEffect(layer, id) {
 function gridEffect(layer, id) {
 	return (gridRun(layer, 'getEffect', player[layer].grid[id], id))
 }
+
 function milestoneEffect(layer, id) {
 	return (tmp[layer].milestone[id].effect)
 }
+
 function quickUpgBuy(layer, IDs) {
     for (id in IDs){
         buyUpgrade(layer,IDs[id])
     }
+}
+
+function tooltipLabel(layer) {
+    if (tmp && tmp[layer] && tmp[layer].tooltipLabel !== undefined) {
+        return tmp[layer].tooltipLabel;
+    }
+    return '';
 }

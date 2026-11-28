@@ -80,7 +80,7 @@ h1, h2, h3, b, input {
 .bought {
 	background-color: #77bf5f;
 	cursor: default;
-	box-shadow: 0 0 12px #5fbf4f, inset 0 1px 2px rgba(255,255,255,0.3);
+	box-shadow: 0 0 10px #5fbf4f, inset 0 1px 2px rgba(255,255,255,0.3);
 }
 
 #points {
@@ -213,7 +213,6 @@ h1, h2, h3, b, input {
     100% { background-position: 0% 50%; }
 }
 
-/* 隐藏原生滚动条，但保留滚动功能 */
 #treeTab, #treeOverlay {
     overflow-y: auto;
     scrollbar-width: none;  /* Firefox */
