@@ -1023,7 +1023,7 @@ addLayer("p", {
         91: {
             title: "波粒二象性",
             description: "平衡值越靠近1获得的光波数量越多，最多翻 2 倍。",
-            cost: new Decimal(50000),
+            cost: new Decimal(300000),
             currencyDisplayName: "光波",
             currencyInternalName: "waves",
             currencyLayer: "p",
@@ -1046,7 +1046,7 @@ addLayer("p", {
         92: {
             title: "光波光子",
             description: "光波加成光子转化基础。",
-            cost: new Decimal(100000),
+            cost: new Decimal(700000),
             currencyDisplayName: "光波",
             currencyInternalName: "waves",
             currencyLayer: "p",
@@ -1086,7 +1086,7 @@ addLayer("p", {
         94: {
             title: "放射光子",
             description: "放射性加成光子转化基础。",
-            cost: new Decimal(100000),
+            cost: new Decimal(700000),
             currencyDisplayName: "放射性",
             currencyInternalName: "radiation",
             currencyLayer: "p",
@@ -1108,7 +1108,7 @@ addLayer("p", {
         95: {
             title: "衰变",
             description: "平衡值越靠近 0 获得的放射性数量越多，最多翻 2 倍。",
-            cost: new Decimal(50000),
+            cost: new Decimal(300000),
             currencyDisplayName: "放射性",
             currencyInternalName: "radiation",
             currencyLayer: "p",
@@ -1434,7 +1434,7 @@ addLayer("p", {
             effect(x){
                 if(hasUpgrade("h",51)){
                     x = powsoftcap(x,one,ten)
-                    let a = five.add(buyableEffect("p",12)).pow(x) 
+                    let a = two.mul(x.pow(getBuyableAmount("p",12))).pow(x) 
                     if(!hasUpgrade("li",111))a = powsoftcap(a,n(1e30),five)
                     if(hasUpgrade("p",67)&&getBuyableAmount("p",14).gte(1)) a = a.mul(buyableEffect("p",14))
                     if(hasUpgrade("o",32)) a = a.mul(buyableEffect("p",13))
@@ -2278,7 +2278,7 @@ addLayer("h", {
         52:{
             title:"发展",
             description:"削弱 温度点效果|蓐收 和 温度点效果|共工 的效果，但是移除它们的软上限。",
-            cost: new Decimal(222),
+            cost: new Decimal(220),
             currencyDisplayName: "气球",
             currencyInternalName: "balloon",
             currencyLayer: "h",
@@ -2287,7 +2287,7 @@ addLayer("h", {
         53:{
             title:"解离 I",
             description:"爆炸气球的时间始终等于爆炸后加成时间。",
-            cost: new Decimal(262),
+            cost: new Decimal(273),
             currencyDisplayName: "气球",
             currencyInternalName: "balloon",
             currencyLayer: "h",
@@ -2296,7 +2296,7 @@ addLayer("h", {
         54:{
             title:"解离 II",
             description:"爆炸氦气球的时间始终等于爆炸后加成时间。",
-            cost: new Decimal(264),
+            cost: new Decimal(278),
             currencyDisplayName: "气球",
             currencyInternalName: "balloon",
             currencyLayer: "h",
@@ -2305,7 +2305,7 @@ addLayer("h", {
         55:{
             title:"终极加速",
             description:"平方已完成成就个数。",
-            cost: new Decimal(266),
+            cost: new Decimal(282),
             effect(){
                 let eff = two
                 return eff
@@ -2787,7 +2787,7 @@ addLayer("h", {
                 }],
                 ["display-text",function(){
                     let a = ""
-                    if(hasMilestone("n",6)) a = "你有 <span style='color:#000000;text-shadow:0 0 10px'>"+format(player.n.balloon)+"</span> 氮气球，氮气球加成游戏速度 <span style='color:#777777;text-shadow:0 0 10px'>"+format(tmp.speedMult)+"</span> 倍"
+                    if(hasMilestone("n",6)) a = "你有 <span style='color:#000000;text-shadow:0 0 10px'>"+format(player.n.balloon)+"</span> 氮气球，氮气球加成氮和游戏速度 <span style='color:#777777;text-shadow:0 0 10px'>"+format(tmp.speedMult)+"</span> 倍"
                     return a
                 }],
                 ["display-text",function(){
@@ -3478,9 +3478,9 @@ addLayer("he", {
             unlocked(){return hasMilestone("he",10)},
         },
         12:{
-            requirementDescription: "回调后氦温度低于 2e22",
+            requirementDescription: "回调后氦温度低于 1e22",
             effectDescription: "解锁 温度点效果|强良。",
-            done(){return hasMilestone("n",3)&&player.he.temperature.lte(2e22)},
+            done(){return hasMilestone("n",3)&&player.he.temperature.lte(1e22)},
             unlocked(){return hasMilestone("n",3)},
         },
         13:{
@@ -3956,19 +3956,19 @@ addLayer("li", {
         22:{
             title:"负离子化",
             description:"解锁锂的第八个效果。",
-            cost: new Decimal(119),
+            cost: new Decimal(116),
             unlocked(){return hasUpgrade("p",95)},
         },
         23:{
             title:"氮化锂",
             description:"大幅加强锂的第非四的倍数个效果。",
-            cost: new Decimal(120),
+            cost: new Decimal(117),
             unlocked(){return hasUpgrade("li",22)},
         },
         24:{
             title:"焰色反应",
             description:"解锁锂的第九个效果。",
-            cost: new Decimal(122),
+            cost: new Decimal(119),
             unlocked(){return hasUpgrade("li",23)},
         },
         31:{
@@ -6901,7 +6901,7 @@ addLayer("c", {
     layerShown(){return player.c.unlocked||hasUpgrade("b",15)},
     passiveGeneration(){
         let a = zero
-        if(hasMilestone("n",4)) a = one
+        if(hasMilestone("n",5)) a = one
         return a
     },
     resetsNothing(){
@@ -6958,7 +6958,7 @@ addLayer("c", {
         14:{
             title:"这是一条单行道......",
             description:"解锁熵。",
-            cost: new Decimal(1e88),
+            cost: new Decimal(1e96),
             unlocked(){return hasUpgrade("c",13)},
         },
         21:{
@@ -7109,7 +7109,7 @@ addLayer("c", {
         11: {
             title: "自动点击者",
             cost(x) {
-                let cost = new Decimal(1e90).mul(Decimal.pow(2, x));
+                let cost = new Decimal(1e100).mul(Decimal.pow(2, x));
                 if (hasUpgrade("p", 88)) cost = cost.div(upgradeEffect("p", 88));
                 return cost;
             },
@@ -7385,6 +7385,7 @@ addLayer("n", {
         : false; },
     gainMult() {
         let mult = one
+        if (hasMilestone("n", 6)) mult = mult.mul(player.n.balloon);
         if(hasAchievement('a', 52)) mult = mult.mul(achievementEffect('a', 52));
         if(totalAmmoniaTier() >= 7) mult = mult.mul(n(totalAmmoniaTier() + 1).pow(2).add(1));
         if(hasUpgrade('n', 33)) mult = mult.mul(upgradeEffect('n', 33));
@@ -7409,7 +7410,7 @@ addLayer("n", {
         return a
     },
     resetsNothing(){
-        return hasMilestone("n",5)
+        return hasMilestone("n",4)
     },
     hotkeys: [
         {key: "n", description: "N: 进行一次氮重置", onPress(){if(canReset(this.layer)) doReset(this.layer)}},
@@ -7521,27 +7522,27 @@ addLayer("n", {
             unlocked(){return player.n.unlocked},
         },
         2:{
-            requirementDescription: "10 氮",
+            requirementDescription: "100 氮",
             effectDescription: "转生宝石加成硼烷产能和超越水晶。",
-            done(){return player.n.points.gte(10)},
+            done(){return player.n.points.gte(100)},
             unlocked(){return hasMilestone("n",1)},
         },
         3:{
-            requirementDescription: "100 氮",
+            requirementDescription: "1000 氮",
             effectDescription: "回调温度的公式，但是解锁新的氦里程碑。",
-            done(){return player.n.points.gte(100)},
+            done(){return player.n.points.gte(1000)},
             unlocked(){return hasMilestone("n",2)},
         },
         4:{
-            requirementDescription: "1000 氮",
-            effectDescription: "自动获取重置时的 100% 碳 /s。",
-            done(){return player.n.points.gte(1000)},
-            unlocked(){return hasMilestone("n",3)},
-        },
-        5:{
             requirementDescription: "10000 氮",
             effectDescription: "第四行不再重置任何东西。",
             done(){return player.n.points.gte(10000)},
+            unlocked(){return hasMilestone("n",3)},
+        },
+        5:{
+            requirementDescription: "100000 氮",
+            effectDescription: "自动获取重置时的 100% 碳 /s。",
+            done(){return player.n.points.gte(100000)},
             unlocked(){return hasMilestone("n",4)},
         },
         6:{
@@ -8035,7 +8036,7 @@ addLayer("o", {
     row: 3,
     layerShown(){return player.o.unlocked||hasUpgrade("n",14)},
     resetsNothing(){
-        return hasMilestone("n",5)
+        return hasMilestone("n",4)
     },
     passiveGeneration() {
         let a = zero
@@ -8207,7 +8208,7 @@ addLayer("f", {
     row: 3,
     layerShown(){return player.f.unlocked||totalAmmoniaTier() >= 4},
     resetsNothing(){
-        return hasMilestone("n",5)
+        return hasMilestone("n",4)
     },
     passiveGeneration() {
         let a = zero
@@ -8958,7 +8959,7 @@ addLayer("ne", {
     row: 3,
     layerShown(){return player.ne.unlocked||hasAchievement("a",53)},
     resetsNothing(){
-        return hasMilestone("n",5)
+        return hasMilestone("n",4);
     },
     hotkeys: [ 
         {key: "Shift+n", description: "Shift+N: 进行一次氖重置", onPress(){if(canReset(this.layer)) doReset(this.layer)}},
