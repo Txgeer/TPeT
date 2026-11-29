@@ -6549,12 +6549,12 @@ addLayer("b", {
                 gain = gain.add(1).log2().add(1).floor();
                 if(player.c.inExtract) gain = gain.pow(0.666);
                 if (gain.lt(1)) gain = zero;
-                return "重置制取的所有内容和硼、硼烷、硼烷产能、碳、熵。<br>获得 <span style='color:#331177;text-shadow:0 0 10px'>"+format(gain)+"</span> 超越水晶。（至少需要 27000 硼烷产能）";
+                return "重置制取的所有内容和硼、硼烷、硼烷产能、碳、熵。<br>获得 <span style='color:#331177;text-shadow:0 0 10px'>"+format(gain)+"</span> 超越水晶。（至少需要 11500 硼烷产能）";
             },
             unlocked() { return hasUpgrade('c', 34); },
             canClick() { 
                 if (boronDisabled()) return false;
-                return player.b.boraneGainFloorN.gte(27000); 
+                return player.b.boraneGainFloorN.gte(11500); 
             },
             onClick() {
                 if (boronDisabled()) return;
