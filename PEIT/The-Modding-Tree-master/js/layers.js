@@ -1848,7 +1848,7 @@ addLayer("p", {
                 ["buyables", [2]],
                 ["upgrades", [10]],
             ],
-            unlocked() { return player.s.activeChallenge; },
+            unlocked() { return player.s.activeChallenge == 11; },
             buttonStyle: { 'border-color': '#7FFF7F' },
             style: {
                 background: "linear-gradient(135deg, #000000, #2F3F2F)",
@@ -2042,7 +2042,7 @@ addLayer("h", {
             },
             effectDisplay(){return "x"+format(this.effect())},
             cost: new Decimal(258),
-            unlocked(){return (player.s.activeChallenge)},
+            unlocked(){return (player.s.activeChallenge == 11)},
         }, 
         17:{
             title:"三氢阳离子",
@@ -2052,7 +2052,7 @@ addLayer("h", {
             },
             effectDisplay(){return "x"+format(this.effect())},
             cost: new Decimal(600),
-            unlocked(){return (player.s.activeChallenge)},
+            unlocked(){return (player.s.activeChallenge == 11)},
         }, 
         18:{
             title:"三原子氢",
@@ -2062,7 +2062,7 @@ addLayer("h", {
             },
             effectDisplay(){return "x"+format(this.effect())},
             cost: new Decimal(1500),
-            unlocked(){return (player.s.activeChallenge)},
+            unlocked(){return (player.s.activeChallenge == 11)},
         }, 
         21:{
             title:"氢核外电子",
@@ -9780,7 +9780,7 @@ addLayer("s", {
     color: "#FF0000",
     row: "side",
     position: 4,               
-    layerShown() { return player.points.gte("1e35000")||player.s.activeChallenge; },
+    layerShown() { return player.points.gte("1e35000")||player.s.activeChallenge == 11; },
     tooltip() {
         return ("？？？")
     },
@@ -9830,7 +9830,7 @@ addLayer("s", {
         '削弱':{
             content:[
                 ["display-text",
-                    function(){ if(player.s.activeChallenge) return "0.中微子获得一个软上限。"; }
+                    function(){ if(player.s.activeChallenge == 11) return "0.中微子获得一个软上限。"; }
                 ],   
             ],
         },

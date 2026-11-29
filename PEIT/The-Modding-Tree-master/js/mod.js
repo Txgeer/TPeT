@@ -261,7 +261,7 @@ var displayThings = [
         return `<div style="color:${color}; font-size:20px; margin-top:5px; text-shadow:0 0 10px ${color}; font-weight:bold;">当前挑战：${text}</div>`;
     },
 	function() {
-    	if (hasAchievement("a" ,71)&&!player.s.activeChallenge) {
+    	if (hasAchievement("a" ,71)&&!player.s.activeChallenge == 11) {
             return `<div style="color: #FF0000; font-size: 20px; margin-top: 5px; text-shadow: 0 0 10px ;">？？？: 1e35000 中微子</div>`;
         }
     },
