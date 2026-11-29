@@ -464,8 +464,8 @@ addLayer("p", {
             title:"粒子究速器",
             description:" 氢加成 粒子加速器|桁架 效果。",
             effect(){
-                let effect = player.h.points.add(1).log(10).root(2).sub(1)
-                if(hasUpgrade("p",35)) effect = player.h.points.add(1).log(8).root(1.8).sub(0.8).max(0)
+                let effect = player.h.points.add(1).log(10).add(1).root(2).add(1)
+                if(hasUpgrade("p",35)) effect = player.h.points.add(1).log(8).add(1).root(1.8).add(1)
                 if(hasUpgrade("p",86)) effect = player.h.points.add(1).log(2).add(1)
                 return effect
             },
